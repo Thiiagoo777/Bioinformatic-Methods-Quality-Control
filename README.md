@@ -2,7 +2,14 @@
 
 Step-by-step log (commands and scripts) of the genotype quality control, association testing, phasing and imputation performed for a genome-wide association study (GWAS) of primary open-angle glaucoma (POAG) in a Brazilian case–control sample.
 
-**Author:** Thiago Adalton Rosa Rodrigues — Laboratório de Estudos em Genética Humana (LEGH), CBMEG, Universidade Estadual de Campinas (UNICAMP), Brazil.
+## Doctoral thesis
+
+*Genome-wide association study (GWAS) for the identification of genetic variants related to the development of primary open-angle glaucoma in a sample of the Brazilian population*
+
+- **Author:** Thiago Adalton Rosa Rodrigues, PhD candidate, Graduate Program in Medical Sciences, School of Medical Sciences (FCM), University of Campinas (UNICAMP), Brazil.
+- **Supervisor:** Prof. Dr. Mônica Barbosa de Melo
+- **Co-supervisor:** Prof. Dr. José Paulo Cabral de Vasconcellos
+- **Affiliation:** Laboratory of Human Genetics Studies (LEGH), Center for Molecular Biology and Genetic Engineering (CBMEG), UNICAMP, and the Brazilian Glaucoma Genetics Consortium (BRAGGC).
 
 Illustrated version (figures, console outputs and screenshots of every step):
 https://nice-loaf-d94.notion.site/Bioinformatic-Methods-Quality-Control-439f18b32cf78059b044ed4cdc68f7cf
@@ -22,9 +29,3 @@ PLINK 1.9 · R (ggplot2, geneplotter, qqman) · Perl · EIGENSOFT `smartpca` · 
 ## Reference protocol
 
 The QC section follows: Anderson CA, Pettersson FH, Clarke GM, Cardon LR, Morris AP, Zondervan KT. *Data quality control in genetic case-control association studies.* Nature Protocols. 2010;5(9):1564–1573.
-
-## Notes
-
-- This repository contains commands and scripts only. **No genotype or phenotype data are distributed.**
-- Local and server paths are kept as they were used; personal user names, server address and SSH key path were replaced by placeholders (`<user>`, `<server-ip>`, `<your_key>`).
-- Some code comments are in Portuguese, as originally written.
