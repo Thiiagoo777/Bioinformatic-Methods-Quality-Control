@@ -35,7 +35,7 @@ Exports the association table (`gwas_results`) as a tab-delimited `.assoc` file 
 ```bash
 library(qqman)
 
-setwd("C:/Users/<user>/Documents/step_2/batch3")
+setwd("C:/Users/thiag/Documents/step_2/batch3")
 
 # Save as a .assoc file
 write.table(gwas_results, "original_results.assoc", sep="\t", row.names=FALSE, quote=FALSE)
@@ -58,23 +58,22 @@ Reads `results.assoc`, keeps only the autosomes (`CHR %in% 1:22`, so that the 22
 ```bash
 library(qqman)
 
-# Definir o diretório de trabalho
-setwd("C:/Users/<user>/Documents/step_2/batch3/MT/clean")
+# Set the working directory
+setwd("C:/Users/thiag/Documents/step_2/batch3/MT/clean")
 
-# Carregar os resultados do GWAS (arquivo clean_resultsgg.assoc)
+# Load the GWAS results (clean_resultsgg.assoc)
 gwas_results <- read.table("results.assoc", header=TRUE)
 
-# Filtrar apenas os cromossomos de 1 a 22
+# Keep autosomes 1–22 only
 gwas_results_clean <- subset(gwas_results, CHR %in% 1:22)
 
-# Definir um vetor de cores para cada cromossomo
-# Aqui estamos criando um vetor de cores colorido e distinto para cada cromossomo
+# Define a colour vector with a distinct colour for each chromosome
 colors <- c("#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd", "#8c564b", 
             "#e377c2", "#7f7f7f", "#bcbd22", "#17becf", "#e41a1c", "#377eb8", 
             "#4daf4a", "#ff69b4", "#f781bf", "#a6cee3", "#1f78b4", "#b2df8a", 
             "#33a02c", "#fb9a99", "#e31a1c", "#fdbf6f")
 
-# Plotar o gráfico Manhattan com cores para cada cromossomo
+# Draw the Manhattan plot with one colour per chromosome
 png("manhattan_plot_colored.png", width=800, height=600)
 manhattan(gwas_results_clean, main="Manhattan Plot", col=colors, 
           chrlabs=as.character(1:22))
@@ -86,19 +85,19 @@ dev.off()
 Applies the same autosome filter but builds a continuous 22-step palette, from dark navy (`#142F47`) to light blue (`#5AA9E6`), with `colorRampPalette()`, and exports a high-resolution figure suitable for publication (`manhattan_plot_blue_gradient.png`, 4000 × 3000 px at 300 dpi, ≈ 13.3 × 10 in), with enlarged points and axis text (`cex = 1.5`; `cex.axis` and `cex.lab = 1.2`). This script assumes that `qqman` is already loaded in the session (`library(qqman)`).
 
 ```bash
-# Definir o diretório de trabalho
-setwd("C:/Users/<user>/Documents/step_2/batch3/MT/clean")
+# Set the working directory
+setwd("C:/Users/thiag/Documents/step_2/batch3/MT/clean")
 
-# Carregar os resultados do GWAS (arquivo clean_resultsgg.assoc)
+# Load the GWAS results (clean_resultsgg.assoc)
 gwas_results <- read.table("results.assoc", header=TRUE)
 
-# Filtrar apenas os cromossomos de 1 a 22
+# Keep autosomes 1–22 only
 gwas_results_clean <- subset(gwas_results, CHR %in% 1:22)
 
-# Criar uma paleta de cores contínua do azul escuro para o azul claro
+# Create a continuous colour palette from dark blue to light blue
 color_palette <- colorRampPalette(c("#142F47", "#5AA9E6"))(22)
 
-# Plotar o gráfico Manhattan com a escala contínua de azul
+# Draw the Manhattan plot with the continuous blue scale
 png("manhattan_plot_blue_gradient.png", width=4000, height=3000, res=300)
 manhattan(gwas_results_clean, main="Manhattan Plot", col=color_palette, 
           chrlabs=as.character(1:22), cex=1.5, cex.axis=1.2, cex.lab=1.2)

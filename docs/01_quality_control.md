@@ -50,7 +50,7 @@ grep PROBLEM raw-GWA-data.sexcheck | awk '{print $1 "\t" $2}' > fail-sexcheck-qc
 plink --bfile poag_brazil_1729case_1735control_b37_fwd --missing --out raw-GWA-data
 ```
 
-8 - At te shell prompt type **‘plink --bfile raw-GWA-data --het --out raw- GWA-data’** to create the file `raw-GWA-data.het` where the third column gives the observed number of homozygous genotypes [O(Hom)] and the fifth column gives the number of non-missing genotypes [N(NM)], per individual.
+8 - At the shell prompt type **‘plink --bfile raw-GWA-data --het --out raw- GWA-data’** to create the file `raw-GWA-data.het` where the third column gives the observed number of homozygous genotypes [O(Hom)] and the fifth column gives the number of non-missing genotypes [N(NM)], per individual.
 
 ```bash
 plink --bfile poag_brazil_1729case_1735control_b37_fwd --het --out raw-GWA-data
@@ -76,24 +76,26 @@ BiocManager::install("geneplotter")
 ### Step 2: Prepare the Data for R
 
 ```r
-Você começa com o comando getwd() # Verifica o diretório de trabalho atual
-[1] "C:/Users/<user>/OneDrive/Documentos"
-
-1) opção
-*entre pasta por pasta e, no caminho final, copie oo "URL" da sua pasta (Caminho)
-setwd("C:/Users/<user>/Documents/brasil-500/tt2_again") # Define o diretório de trabalho
+# Check the current working directory
 getwd()
-[1] "C:/Users/<user>/Documents/brasil-500/tt2_again"
+[1] "C:/Users/thiag/OneDrive/Documentos"
 
-*Lembre-se de que quando copia, o caminho vem como "C:\Users\<user>\Documents\brasil-500\tt2_again". Troque a barra de caracteres especiais **\** ->  por normais /
-
-2) Opção
-file.choose() #Seleciona o arquivo que deseja abrir para em seguida capturar o caminho como output
-
-[1] C:\\Users\\<user>\\Documents\\brasil-500\\tt2_again\\raw-GWA-data.het
-setwd("C:/Users/<user>/Documents/brasil-500/tt2_again")
+# Option 1: set the working directory explicitly
+# Copy the full path of the folder that contains the PLINK output files
+setwd("C:/Users/thiag/Documents/brasil-500/tt2_again") # Set the working directory
 getwd()
-[1] "C:/Users/<user>/Documents/brasil-500/tt2_again"
+[1] "C:/Users/thiag/Documents/brasil-500/tt2_again"
+
+# Note: Windows copies paths with backslashes ("C:\Users\thiag\Documents\brasil-500\tt2_again").
+# Replace each backslash (\) with a forward slash (/) before passing the path to setwd().
+
+# Option 2: select a file interactively to retrieve its full path
+file.choose() # Opens a file dialog and prints the path of the selected file
+
+[1] C:\\Users\\thiag\\Documents\\brasil-500\\tt2_again\\raw-GWA-data.het
+setwd("C:/Users/thiag/Documents/brasil-500/tt2_again")
+getwd()
+[1] "C:/Users/thiag/Documents/brasil-500/tt2_again"
 ```
 
 ### Step 3: Run the Script in RStudio
@@ -101,39 +103,39 @@ getwd()
 ```r
 library("ggplot2")
 
-# Carregar os dados de proporção de genótipos faltantes
+# Load per-individual missing genotype proportions
 imiss = read.table("raw-GWA-data.imiss", header=TRUE)
 
-# Carregar os dados de heterozigosidade
+# Load per-individual heterozygosity data
 het = read.table("raw-GWA-data.het", header=TRUE)
 
-# Merge por FID/IID para garantir alinhamento correto entre os dois arquivos
+# Merge by FID/IID to ensure correct alignment between the two files
 merged <- merge(imiss, het, by=c("FID","IID"))
 merged$logF_MISS <- log10(merged$F_MISS)
 merged$meanHet <- (merged$N.NM. - merged$O.HOM.) / merged$N.NM.
 
-# Carregar a biblioteca necessária
+# Load the required library
 library("geneplotter")
 
-# Calcular as cores para o gráfico
+# Compute point-density colours for the plot
 colors <- densCols(merged$logF_MISS, merged$meanHet)
 
-# Criar um arquivo PDF para salvar o gráfico
+# Open a PDF device to save the plot
 pdf("raw-GWA-data.imiss-vs-het.pdf")
 
-# Plotar o gráfico
+# Draw the plot
 plot(merged$logF_MISS, merged$meanHet, col=colors, xlim=c(-3,0), ylim=c(0,0.5), pch=20, xlab="Proportion of missing genotypes", ylab="Heterozygosity rate", axes=FALSE)
 
-# Adicionar os eixos
+# Add the axes
 axis(2, at=c(0,0.05,0.10,0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.5), tick=TRUE)
 axis(1, at=c(-3,-2,-1,0), labels=c(0.001, 0.01, 0.1, 1))
 
-# Adicionar linhas de referência (±3 SD, conforme protocolo Anderson et al. 2010)
+# Add reference lines (±3 SD, following Anderson et al., 2010)
 abline(h=mean(merged$meanHet) - (3 * sd(merged$meanHet)), col="RED", lty=2)
 abline(h=mean(merged$meanHet) + (3 * sd(merged$meanHet)), col="RED", lty=2)
 abline(v=-1.522879, col="RED", lty=2)
 
-# Fechar o arquivo PDF
+# Close the PDF device
 dev.off()
 
 cat("Mean:", mean(merged$meanHet), "\n")
@@ -161,7 +163,7 @@ het_threshold_high <- mean(merged$meanHet) + (3 * sd(merged$meanHet))
 
 fail_imisshet <- subset(merged, meanHet < het_threshold_low | meanHet > het_threshold_high | logF_MISS >= log_threshold)
 
-cat("Indivíduos falhando QC:", nrow(fail_imisshet), "\n")
+cat("Individuals failing QC:", nrow(fail_imisshet), "\n")
 
 fail_samples <- fail_imisshet[, c("FID", "IID")]
 write.table(fail_samples, "fail-imisshet-qc.txt", row.names=FALSE, col.names=FALSE, quote=FALSE, sep="\t")
@@ -215,7 +217,7 @@ Initially, there will be an error message indicating that some variants cannot b
 To proceed, the user must execute the following command AFTER the error message:
 
 ```bash
-plink --noweb --allow-no-sex --bfile /mnt/c/Users/<user>/Documents/sec_dataset_poag/hapmap3r2_CEU.CHB.JPT.YRI.founders.no-at-cg-snps.new --exclude /mnt/c/Users/<user>/Documents/sec_dataset_poag/raw-GWA-data.hapmap3r2.pruned-merge.missnp --make-bed --out /mnt/c/Users/<user>/Documents/sec_dataset_poag/hapmap3r2_CEU.CHB.JPT.YRI.founders.no-at-cg-snps.neww
+plink --noweb --allow-no-sex --bfile /mnt/c/Users/thiag/Documents/sec_dataset_poag/hapmap3r2_CEU.CHB.JPT.YRI.founders.no-at-cg-snps.new --exclude /mnt/c/Users/thiag/Documents/sec_dataset_poag/raw-GWA-data.hapmap3r2.pruned-merge.missnp --make-bed --out /mnt/c/Users/thiag/Documents/sec_dataset_poag/hapmap3r2_CEU.CHB.JPT.YRI.founders.no-at-cg-snps.neww
 ```
 
 Then execute the same comand again, selecting the most recent pruned hapmap outputs:
@@ -310,7 +312,7 @@ plink --bfile clean-inds-GWA-data --missing --out clean-inds-GWA-data
 
 ```bash
 getwd()
-setwd("C:/Users/<user>/Documents/new_analysis")
+setwd("C:/Users/thiag/Documents/new_analysis")
 
 x = read.table(
   "clean-inds-GWA-data.lmiss",
@@ -395,7 +397,7 @@ abline(
 dev.off()
 ```
 
-### Test markers for different genotype call rates between cases and contols
+### Test markers for different genotype call rates between cases and controls
 24 - At the Unix prompt type ‘plink --bfile clean-inds-GWA-data --testmissing --out clean-inds-GWA-data’ to test all markers for differences in call rate between cases and controls. The output of this test can be found in clean-inds-GWA-data.missing.
 
 NOTE: INSERT A “--ALLOW-NO-SEX” COMMAND TO WORK WITH COHORTS 100% AFFECTED BY THIS VARIABLE

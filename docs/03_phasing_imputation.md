@@ -30,7 +30,7 @@ At this point, if you try to run the next step without installing the SHAPEIT so
 
 ### Shapeit 4
 
-So, make it shure that everything is settled for the next step.
+So, make sure that everything is settled for the next step.
 
 After installing, you must run the following code:
 
@@ -149,23 +149,21 @@ impute2 \
 > /mnt/projects/data/poag-br/new_analysis/new_chr4/impute2_chr4/logs/impute2_chr4_test_1_1000000.log 2>&1
 ```
 
-To check whether it is running properly, log into the server from another terminal and type:
+To check whether the job is running properly, open a second terminal session on the server and run:
 
 ```bash
-ssh -i ~/.ssh/<your_key> <user>@<server-ip>
-
-#Confirme se está rodando:
+# Confirm that IMPUTE2 is running:
 ps -u "$USER" -f | grep -E '[i]mpute2'
 
 tail -n 40 /mnt/projects/data/poag-br/new_analysis/new_chr4/impute2_chr4/logs/impute2_chr4_test_1_1000000.log
 
-#Confirme se teve erro:
+# Check the log for errors:
 grep -iE "error|failed|killed|cannot|not found|abort|exception" /mnt/projects/data/poag-br/new_analysis/new_chr4/impute2_chr4/logs/impute2_chr4_test_1_1000000.log
 
-#Confirme os arquivos que foram criados:
+# List the output files that were created:
 ls -lh /mnt/projects/data/poag-br/new_analysis/new_chr4/impute2_chr4/impute2_chr4_test_1_1000000*
 
-#deve ter algo como:
+# Expected output files:
 impute2_chr4_test_1_1000000
 impute2_chr4_test_1_1000000_info
 impute2_chr4_test_1_1000000_info_by_sample
@@ -176,12 +174,12 @@ impute2_chr4_test_1_1000000_allele_probs
 
 ```
 
-<.8 - filter out
+Imputed variants with an IMPUTE2 INFO score < 0.8 are filtered out downstream.
 
 Then, at the end, concatenate everything using the code:
 
 ```bash
-NOVO CÓDIGO!!!
+# Updated version: imputation in 1-Mb chunks
 
 nohup bash -c '
 CHR=4
@@ -229,24 +227,24 @@ To confirm that the code finished correctly:
 ```bash
 ps -u "$USER" -f | grep -E '[i]mpute2|bash -c|nohup'
 
-#Para contar os chunks
+# Count the completed chunks
 find /mnt/projects/data/poag-br/new_analysis/new_chr4/impute2_chr4 \
 -maxdepth 1 -type f -regextype posix-extended \
 -regex '.*/impute2_chr4_[0-9]+_[0-9]+_summary$' | wc -l
 
-#Deve aparecer = 192
+# Expected: 192
 
-#Para conferir o último chunk
+# Inspect the last chunk
 ls -lh /mnt/projects/data/poag-br/new_analysis/new_chr4/impute2_chr4/impute2_chr4_191000001_191154276*
 
-#Se esse último chunk existir e não houver erro nos logs:
+# If the last chunk exists, confirm that no log reports an error:
 grep -iE "error|failed|killed|cannot|not found|abort|exception" /mnt/projects/data/poag-br/new_analysis/new_chr4/impute2_chr4/logs/impute2_chr4_*.log
 ```
 
 If everything went well, proceed to:
 
 ```bash
-CONTINUAÇÃO DA IMPUTAÇÃO QUE REALMENTE FUNCIONOU
+# Post-imputation workflow (working version)
 cd /mnt/projects/data/poag-br/new_analysis/new_chr4/impute2_chr4 || exit 1
 
 mkdir -p logs_postimputation
@@ -432,15 +430,15 @@ cd /mnt/projects/data/poag-br/new_analysis/new_chr4/second_batch_impute2_analysi
 
 OUT=merged_plink/chr4_AFR0001_merged
 
-# Garantir que arquivos antigos não serão reaproveitados
+# Ensure that previous output files are not reused
 rm -f ${OUT}.gen ${OUT}.info
 
-# Concatenar arquivos GEN em ordem
+# Concatenate GEN files in genomic order
 while read f; do
     cat "$f" >> ${OUT}.gen
 done < gen_files.txt
 
-# Concatenar arquivos INFO mantendo apenas o primeiro cabeçalho
+# Concatenate INFO files, keeping only the first header
 first=1
 while read f; do
     if [ $first -eq 1 ]; then
@@ -451,7 +449,7 @@ while read f; do
     fi
 done < info_files.txt
 
-# Conferir resultado
+# Check the result
 wc -l ${OUT}.gen ${OUT}.info
 head ${OUT}.info
 tail ${OUT}.info
@@ -1022,7 +1020,7 @@ tail -f logs_postassociation/nohup_chr4_AFR0001_assoc_rs59892895_only.log
 ```
 
 ```bash
-ANTIGO QUE DEU ERRRADOOOOOOO
+# Previous version (superseded; did not run correctly)
 
 mkdir -p impute2_chr4 logs
 
