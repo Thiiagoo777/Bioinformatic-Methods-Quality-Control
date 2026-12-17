@@ -2,13 +2,14 @@
 
 Step-by-step log (commands and scripts) of the genotype quality control, association testing, phasing and imputation performed for a genome-wide association study (GWAS) of primary open-angle glaucoma (POAG) in a Brazilian case–control sample.
 
-## Doctoral thesis
+## PhD Thesis
 
 *Genome-wide association study (GWAS) for the identification of genetic variants related to the development of primary open-angle glaucoma in a sample of the Brazilian population*
 
 - **Author:** Thiago Adalton Rosa Rodrigues, PhD candidate, Graduate Program in Medical Sciences, School of Medical Sciences (FCM), University of Campinas (UNICAMP), Brazil.
-- **Supervisor:** Prof. Dr. Mônica Barbosa de Melo
+- **Supervisor:** Profa. Dra. Mônica Barbosa de Melo
 - **Co-supervisor:** Prof. Dr. José Paulo Cabral de Vasconcellos
+- **Co-supervisor:** Dra. Ana Carolina Lima Camargo 
 - **Affiliation:** Laboratory of Human Genetics Studies (LEGH), Center for Molecular Biology and Genetic Engineering (CBMEG), UNICAMP, and the Brazilian Glaucoma Genetics Consortium (BRAGGC).
 
 Illustrated version (figures, console outputs and screenshots of every step):
